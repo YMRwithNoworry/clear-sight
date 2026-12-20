@@ -1,0 +1,13 @@
+{
+  "screen.clear_sight.title": "Clear Sight Settings",
+  "screen.clear_sight.hostile_mobs": "Hostile mobs: %s",
+  "screen.clear_sight.enemy_players": "Enemy players: %s",
+  "screen.clear_sight.enabled": "ON",
+  "screen.clear_sight.disabled": "OFF",
+  "screen.clear_sight.red": "Red: %s",
+  "screen.clear_sight.green": "Green: %s",
+  "screen.clear_sight.blue": "Blue: %s",
+  "screen.clear_sight.alpha": "Opacity: %s",
+  "screen.clear_sight.max_distance": "Max distance: %s",
+  "screen.clear_sight.unlimited": "Max distance: Unlimited"
+}

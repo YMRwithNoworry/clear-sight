@@ -1,0 +1,13 @@
+{
+  "screen.clear_sight.title": "敌方轮廓设置",
+  "screen.clear_sight.hostile_mobs": "敌对生物：%s",
+  "screen.clear_sight.enemy_players": "敌方玩家：%s",
+  "screen.clear_sight.enabled": "开启",
+  "screen.clear_sight.disabled": "关闭",
+  "screen.clear_sight.red": "红色：%s",
+  "screen.clear_sight.green": "绿色：%s",
+  "screen.clear_sight.blue": "蓝色：%s",
+  "screen.clear_sight.alpha": "透明度：%s",
+  "screen.clear_sight.max_distance": "最大距离：%s",
+  "screen.clear_sight.unlimited": "最大距离：不限制"
+}
