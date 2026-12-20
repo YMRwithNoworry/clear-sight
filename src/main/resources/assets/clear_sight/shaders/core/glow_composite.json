@@ -1,5 +1,5 @@
 {
-  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "one", "srcalpha": "zero", "dstalpha": "one" },
+  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "one" },
   "vertex": "clear_sight:glow_screen",
   "fragment": "clear_sight:glow_composite",
   "attributes": ["Position", "UV0"],
