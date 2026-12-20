@@ -3,6 +3,7 @@
 uniform sampler2D Mask;
 uniform sampler2D Bloom;
 uniform sampler2D SceneDepth;
+uniform sampler2D SceneColor;
 uniform vec2 TexelSize;
 uniform vec2 DepthParams;
 uniform vec3 GlowColor;
@@ -38,5 +39,6 @@ void main() {
     vec3 light = outerColor * soft.g * 0.85
             + GlowColor * soft.r * 0.80
             + coreColor * rim * 0.75;
-    fragColor = vec4(light * Strength, 0.0);
+    vec3 sceneColor = texture(SceneColor, texCoord).rgb;
+    fragColor = vec4(sceneColor + light * Strength, 1.0);
 }

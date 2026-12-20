@@ -2,6 +2,7 @@ package com.clearsight;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -14,6 +15,7 @@ import net.minecraftforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL30;
 
 import java.io.IOException;
 
@@ -24,6 +26,7 @@ final class GlowPostProcessor implements AutoCloseable {
     private final BufferBuilder quad = new BufferBuilder(256);
     private RenderTarget scene;
     private TextureTarget mask;
+    private TextureTarget sceneColor;
     private TextureTarget horizontal;
     private TextureTarget bloom;
     private ShaderInstance previousShader;
@@ -108,8 +111,17 @@ final class GlowPostProcessor implements AutoCloseable {
                 ClearSightConfig.GREEN.get() / 255.0F, ClearSightConfig.BLUE.get() / 255.0F);
         compositeShader.safeGetUniform("Strength").set(ClearSightConfig.GLOW_STRENGTH.get().floatValue()
                 * ClearSightConfig.ALPHA.get() / 255.0F);
+        copySceneColor();
+        compositeShader.setSampler("SceneColor", sceneColor.getColorTextureId());
         scene.bindWrite(true);
         draw(compositeShader);
+    }
+
+    private void copySceneColor() {
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, scene.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, sceneColor.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, scene.width, scene.height,
+                0, 0, sceneColor.width, sceneColor.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
     }
 
     private void draw(ShaderInstance shader) {
@@ -144,6 +156,7 @@ final class GlowPostProcessor implements AutoCloseable {
         }
         destroyTargets();
         mask = target(scene.width, scene.height, true);
+        sceneColor = target(scene.width, scene.height, false);
         if (scene.isStencilEnabled()) {
             mask.enableStencil();
         }
@@ -162,9 +175,11 @@ final class GlowPostProcessor implements AutoCloseable {
 
     private void destroyTargets() {
         if (mask != null) mask.destroyBuffers();
+        if (sceneColor != null) sceneColor.destroyBuffers();
         if (horizontal != null) horizontal.destroyBuffers();
         if (bloom != null) bloom.destroyBuffers();
         mask = null;
+        sceneColor = null;
         horizontal = null;
         bloom = null;
     }
