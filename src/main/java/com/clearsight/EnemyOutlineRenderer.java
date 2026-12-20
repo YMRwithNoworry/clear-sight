@@ -33,7 +33,10 @@ public final class EnemyOutlineRenderer {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+        // Capture at the entity stage, while Forge exposes the same camera pose stack used by
+        // vanilla entity rendering. Rendering after the level has finished can inherit a later
+        // pass's matrix state and make the screen-space glow drift away from the model.
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
