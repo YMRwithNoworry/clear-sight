@@ -17,8 +17,8 @@ vec2 packDepth(float depth) {
     return vec2(floor(value / 256.0), mod(value, 256.0)) / 255.0;
 }
 
-float unpackDepth(vec2 packedValue) {
-    return dot(packedValue, vec2(256.0, 1.0)) * (255.0 * 1024.0 / 65535.0);
+float unpackDepth(vec2 encodedDepth) {
+    return dot(encodedDepth, vec2(256.0, 1.0)) * (255.0 * 1024.0 / 65535.0);
 }
 
 void main() {
