@@ -23,3 +23,10 @@ mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="kinetic"
+mandatory=false
+versionRange="[3.0,)"
+ordering="AFTER"
+side="CLIENT"

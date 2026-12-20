@@ -85,16 +85,38 @@ public final class EnemyOutlineRenderer {
         glow.begin(minecraft.getMainRenderTarget());
         try {
             PoseStack poses = event.getPoseStack();
+            Object kineticRenderer = null;
+            boolean checkedKineticRenderer = false;
             for (LivingEntity enemy : frameTargets) {
                 EntityRenderer<? super LivingEntity> renderer = dispatcher.getRenderer(enemy);
                 Vec3 offset = renderer.getRenderOffset(enemy, partialTick);
+                KineticCompat.PlayerRendererMode kineticMode = enemy instanceof Player player
+                        ? KineticCompat.mode(player) : KineticCompat.PlayerRendererMode.VANILLA;
+                if (kineticMode == KineticCompat.PlayerRendererMode.UNSUPPORTED) {
+                    continue;
+                }
+                if (kineticMode == KineticCompat.PlayerRendererMode.KINETIC) {
+                    if (!checkedKineticRenderer) {
+                        kineticRenderer = KineticCompat.playerRenderer();
+                        checkedKineticRenderer = true;
+                    }
+                    if (kineticRenderer == null) {
+                        continue;
+                    }
+                }
                 poses.pushPose();
                 try {
                     poses.translate(Mth.lerp(partialTick, enemy.xOld, enemy.getX()) - camera.x + offset.x,
                             Mth.lerp(partialTick, enemy.yOld, enemy.getY()) - camera.y + offset.y,
                             Mth.lerp(partialTick, enemy.zOld, enemy.getZ()) - camera.z + offset.z);
-                    renderer.render(enemy, Mth.rotLerp(partialTick, enemy.yBodyRotO, enemy.yBodyRot),
-                            partialTick, poses, glow.buffers(), dispatcher.getPackedLightCoords(enemy, partialTick));
+                    float entityYaw = Mth.rotLerp(partialTick, enemy.yBodyRotO, enemy.yBodyRot);
+                    int packedLight = dispatcher.getPackedLightCoords(enemy, partialTick);
+                    if (kineticMode == KineticCompat.PlayerRendererMode.KINETIC) {
+                        KineticCompat.render(kineticRenderer, (Player) enemy, entityYaw, partialTick,
+                                poses, glow.buffers(), packedLight);
+                    } else {
+                        renderer.render(enemy, entityYaw, partialTick, poses, glow.buffers(), packedLight);
+                    }
                 } finally {
                     poses.popPose();
                 }
