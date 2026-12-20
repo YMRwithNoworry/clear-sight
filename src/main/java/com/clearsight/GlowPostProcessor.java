@@ -34,6 +34,9 @@ final class GlowPostProcessor implements AutoCloseable {
     private boolean depthWrite;
     private boolean cull;
     private boolean blend;
+    private boolean polygonOffset;
+    private float polygonOffsetFactor;
+    private float polygonOffsetUnits;
     private int depthFunction;
     private int sourceRgb;
     private int destinationRgb;
@@ -65,6 +68,9 @@ final class GlowPostProcessor implements AutoCloseable {
         depthFunction = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
         cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         blend = GL11.glIsEnabled(GL11.GL_BLEND);
+        polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+        polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
         sourceRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
         destinationRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
         sourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
@@ -143,6 +149,8 @@ final class GlowPostProcessor implements AutoCloseable {
             RenderSystem.depthFunc(depthFunction);
             if (depthTest) RenderSystem.enableDepthTest(); else RenderSystem.disableDepthTest();
             if (cull) RenderSystem.enableCull(); else RenderSystem.disableCull();
+            RenderSystem.polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+            if (polygonOffset) RenderSystem.enablePolygonOffset(); else RenderSystem.disablePolygonOffset();
             RenderSystem.blendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
             if (blend) RenderSystem.enableBlend(); else RenderSystem.disableBlend();
             RenderSystem.setShader(() -> previousShader);

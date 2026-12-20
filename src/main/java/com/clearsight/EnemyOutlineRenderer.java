@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +27,6 @@ public final class EnemyOutlineRenderer {
     private final List<LivingEntity> frameTargets = new ArrayList<>();
     private long nextTargetCheck;
     private List<LivingEntity> candidates = List.of();
-    private List<LivingEntity> visibleEnemies = List.of();
     private ClientLevel lastLevel;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -56,28 +54,17 @@ public final class EnemyOutlineRenderer {
             }
             candidates = minecraft.level.getEntitiesOfClass(LivingEntity.class,
                     minecraft.player.getBoundingBox().inflate(radius), entity -> entity != minecraft.player);
-            ArrayList<LivingEntity> visible = new ArrayList<>();
-            for (LivingEntity enemy : candidates) {
-                if (isEnemy(minecraft, enemy)
-                        && !enemy.isInvisibleTo(minecraft.player)
-                        && hasClearLineOfSight(minecraft, enemy, camera)) {
-                    visible.add(enemy);
-                }
-            }
-            visibleEnemies = List.copyOf(visible);
             lastLevel = minecraft.level;
             nextTargetCheck = now + CACHE_INTERVAL_NANOS;
         }
         EntityRenderDispatcher dispatcher = minecraft.getEntityRenderDispatcher();
         frameTargets.clear();
         float partialTick = event.getPartialTick();
-        for (LivingEntity enemy : visibleEnemies) {
-            double x = Mth.lerp(partialTick, enemy.xOld, enemy.getX()) - camera.x;
-            double y = Mth.lerp(partialTick, enemy.yOld, enemy.getY()) - camera.y;
-            double z = Mth.lerp(partialTick, enemy.zOld, enemy.getZ()) - camera.z;
-            if (enemy.isAlive() && !enemy.isRemoved()
-                    && dispatcher.shouldRender(enemy, event.getFrustum(), x, y, z)
-                    && dispatcher.getRenderer(enemy) instanceof LivingEntityRenderer<?, ?>) {
+        for (LivingEntity enemy : candidates) {
+            if (isEnemy(minecraft, enemy) && !enemy.isInvisibleTo(minecraft.player)
+                    && dispatcher.shouldRender(enemy, event.getFrustum(), camera.x, camera.y, camera.z)
+                    && dispatcher.getRenderer(enemy) instanceof LivingEntityRenderer<?, ?>
+                    && hasClearLineOfSight(minecraft, enemy, camera, partialTick)) {
                 frameTargets.add(enemy);
             }
         }
@@ -91,7 +78,6 @@ public final class EnemyOutlineRenderer {
             Object kineticRenderer = null;
             boolean checkedKineticRenderer = false;
             for (LivingEntity enemy : frameTargets) {
-                EntityRenderer<? super LivingEntity> renderer = dispatcher.getRenderer(enemy);
                 KineticCompat.PlayerRendererMode kineticMode = enemy instanceof Player player
                         ? KineticCompat.mode(player) : KineticCompat.PlayerRendererMode.VANILLA;
                 if (kineticMode == KineticCompat.PlayerRendererMode.UNSUPPORTED) {
@@ -139,7 +125,6 @@ public final class EnemyOutlineRenderer {
     @SubscribeEvent
     public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         candidates = List.of();
-        visibleEnemies = List.of();
         frameTargets.clear();
         lastLevel = null;
         glow.close();
@@ -160,17 +145,23 @@ public final class EnemyOutlineRenderer {
                 && !entity.getType().getCategory().isFriendly();
     }
 
-    private boolean hasClearLineOfSight(Minecraft minecraft, LivingEntity entity, Vec3 camera) {
-        AABB bounds = entity.getBoundingBox();
+    private boolean hasClearLineOfSight(Minecraft minecraft, LivingEntity entity, Vec3 camera, float partialTick) {
+        // Match the rendered pose instead of testing the next simulation-tick position.
+        AABB bounds = entity.getBoundingBox().move(
+                Mth.lerp(partialTick, entity.xOld, entity.getX()) - entity.getX(),
+                Mth.lerp(partialTick, entity.yOld, entity.getY()) - entity.getY(),
+                Mth.lerp(partialTick, entity.zOld, entity.getZ()) - entity.getZ());
         Vec3 center = bounds.getCenter();
         Vec3 right = new Vec3(-(center.z - camera.z), 0.0D, center.x - camera.x).normalize()
                 .scale(entity.getBbWidth() * 0.4D);
         double height = bounds.getYsize();
+        // Keep partially visible models eligible. The mask's scene-depth test clips
+        // their occluded pixels without toggling the entire halo at cover edges.
         return hasClearRay(minecraft, camera, new Vec3(center.x, bounds.minY + height * 0.14D, center.z))
-                && hasClearRay(minecraft, camera, center)
-                && hasClearRay(minecraft, camera, new Vec3(center.x, bounds.minY + height * 0.88D, center.z))
-                && hasClearRay(minecraft, camera, center.add(right))
-                && hasClearRay(minecraft, camera, center.subtract(right));
+                || hasClearRay(minecraft, camera, center)
+                || hasClearRay(minecraft, camera, new Vec3(center.x, bounds.minY + height * 0.88D, center.z))
+                || hasClearRay(minecraft, camera, center.add(right))
+                || hasClearRay(minecraft, camera, center.subtract(right));
     }
 
     private boolean hasClearRay(Minecraft minecraft, Vec3 from, Vec3 to) {
