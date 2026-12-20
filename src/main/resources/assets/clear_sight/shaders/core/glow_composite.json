@@ -1,0 +1,13 @@
+{
+  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "one", "srcalpha": "zero", "dstalpha": "one" },
+  "vertex": "clear_sight:glow_screen",
+  "fragment": "clear_sight:glow_composite",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Mask"}, {"name": "Bloom"}, {"name": "SceneDepth"}],
+  "uniforms": [
+    {"name": "TexelSize", "type": "float", "count": 2, "values": [0.001, 0.001]},
+    {"name": "DepthParams", "type": "float", "count": 2, "values": [-1, -0.1]},
+    {"name": "GlowColor", "type": "float", "count": 3, "values": [1, 0.7608, 0.2039]},
+    {"name": "Strength", "type": "float", "count": 1, "values": [1]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "zero" },
+  "vertex": "clear_sight:glow_screen",
+  "fragment": "clear_sight:glow_blur",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Input"}, {"name": "SceneDepth"}],
+  "uniforms": [
+    {"name": "Direction", "type": "float", "count": 2, "values": [0, 0]},
+    {"name": "DepthParams", "type": "float", "count": 2, "values": [-1, -0.1]},
+    {"name": "FirstPass", "type": "int", "count": 1, "values": [1]}
+  ]
+}

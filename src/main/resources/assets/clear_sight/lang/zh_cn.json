@@ -8,6 +8,8 @@
   "screen.clear_sight.green": "绿色：%s",
   "screen.clear_sight.blue": "蓝色：%s",
   "screen.clear_sight.alpha": "透明度：%s",
+  "screen.clear_sight.glow_radius": "柔光半径：%s 像素",
+  "screen.clear_sight.glow_strength": "泛光亮度：%s%%",
   "screen.clear_sight.max_distance": "最大距离：%s",
   "screen.clear_sight.unlimited": "最大距离：不限制"
 }

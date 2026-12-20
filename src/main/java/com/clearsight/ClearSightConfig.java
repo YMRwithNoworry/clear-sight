@@ -12,6 +12,8 @@ public final class ClearSightConfig {
     public static final ForgeConfigSpec.IntValue BLUE;
     public static final ForgeConfigSpec.IntValue ALPHA;
     public static final ForgeConfigSpec.DoubleValue MAX_DISTANCE;
+    public static final ForgeConfigSpec.DoubleValue GLOW_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue GLOW_STRENGTH;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -30,6 +32,10 @@ public final class ClearSightConfig {
                 .defineInRange("alpha", 255, 0, 255);
         MAX_DISTANCE = builder.comment("Maximum outline distance in blocks. Set to 0 to disable the limit.")
                 .defineInRange("maxDistance", 48.0D, 0.0D, 256.0D);
+        GLOW_RADIUS = builder.comment("Soft outer halo radius in screen pixels; model interiors are never tinted.")
+                .defineInRange("glowRadius", 12.0D, 2.0D, 24.0D);
+        GLOW_STRENGTH = builder.comment("Glow brightness multiplier. Zero disables the effect.")
+                .defineInRange("glowStrength", 1.0D, 0.0D, 2.0D);
         builder.pop();
         SPEC = builder.build();
     }

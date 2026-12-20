@@ -8,6 +8,8 @@
   "screen.clear_sight.green": "Green: %s",
   "screen.clear_sight.blue": "Blue: %s",
   "screen.clear_sight.alpha": "Opacity: %s",
+  "screen.clear_sight.glow_radius": "Soft glow radius: %s px",
+  "screen.clear_sight.glow_strength": "Glow brightness: %s%%",
   "screen.clear_sight.max_distance": "Max distance: %s",
   "screen.clear_sight.unlimited": "Max distance: Unlimited"
 }

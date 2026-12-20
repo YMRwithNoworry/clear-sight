@@ -15,6 +15,7 @@ final class ClientSetup {
                 () -> new ConfigScreenHandler.ConfigScreenFactory(OutlineConfigScreen::new)
         );
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientSetup::onClientSetup);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(GlowPostProcessor::registerShaders);
     }
 
     private static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {

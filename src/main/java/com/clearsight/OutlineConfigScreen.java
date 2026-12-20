@@ -25,9 +25,11 @@ public final class OutlineConfigScreen extends Screen {
         addToggle(left, top + 28, ClearSightConfig.SHOW_HOSTILE_MOBS, "screen.clear_sight.hostile_mobs");
         addToggle(left, top + 52, ClearSightConfig.SHOW_ENEMY_PLAYERS, "screen.clear_sight.enemy_players");
         addColorSlider(left, top + 82, ClearSightConfig.RED, "screen.clear_sight.red");
-        addColorSlider(left, top + 106, ClearSightConfig.GREEN, "screen.clear_sight.green");
-        addColorSlider(left, top + 130, ClearSightConfig.BLUE, "screen.clear_sight.blue");
-        addColorSlider(left, top + 154, ClearSightConfig.ALPHA, "screen.clear_sight.alpha");
+        addColorSlider(left + 144, top + 82, ClearSightConfig.GREEN, "screen.clear_sight.green");
+        addColorSlider(left, top + 106, ClearSightConfig.BLUE, "screen.clear_sight.blue");
+        addColorSlider(left + 144, top + 106, ClearSightConfig.ALPHA, "screen.clear_sight.alpha");
+        addRenderableWidget(new GlowSlider(left, top + 132, ClearSightConfig.GLOW_RADIUS, false));
+        addRenderableWidget(new GlowSlider(left, top + 156, ClearSightConfig.GLOW_STRENGTH, true));
         addRenderableWidget(new DistanceSlider(left, top + 180, ClearSightConfig.MAX_DISTANCE));
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(left, top + 210, SLIDER_WIDTH, 20)
@@ -45,8 +47,8 @@ public final class OutlineConfigScreen extends Screen {
                 | (ClearSightConfig.RED.get() << 16)
                 | (ClearSightConfig.GREEN.get() << 8)
                 | ClearSightConfig.BLUE.get();
-        int swatchX = (this.width + SLIDER_WIDTH) / 2 + 8;
-        int swatchY = top + 84;
+        int swatchX = this.width / 2 + 92;
+        int swatchY = top + 2;
         graphics.fill(swatchX, swatchY, swatchX + 16, swatchY + 16, color);
         graphics.renderOutline(swatchX, swatchY, 16, 16, 0xFFFFFFFF);
     }
@@ -66,7 +68,7 @@ public final class OutlineConfigScreen extends Screen {
     }
 
     private void addColorSlider(int x, int y, ForgeConfigSpec.IntValue setting, String translationKey) {
-        addRenderableWidget(new ColorSlider(x, y, SLIDER_WIDTH, setting, translationKey));
+        addRenderableWidget(new ColorSlider(x, y, 136, setting, translationKey));
     }
 
     private static Component toggleLabel(String translationKey, boolean enabled) {
@@ -98,6 +100,35 @@ public final class OutlineConfigScreen extends Screen {
 
         private int settingValue() {
             return (int) Math.round(value * 255.0D);
+        }
+    }
+
+    private static final class GlowSlider extends AbstractSliderButton {
+        private final ForgeConfigSpec.DoubleValue setting;
+        private final boolean strength;
+
+        private GlowSlider(int x, int y, ForgeConfigSpec.DoubleValue setting, boolean strength) {
+            super(x, y, SLIDER_WIDTH, 20, Component.empty(),
+                    strength ? setting.get() / 2.0D : (setting.get() - 2.0D) / 22.0D);
+            this.setting = setting;
+            this.strength = strength;
+            updateMessage();
+        }
+
+        private double settingValue() {
+            return strength ? Math.round(value * 200.0D) / 100.0D : Math.round(2.0D + value * 22.0D);
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.translatable(strength ? "screen.clear_sight.glow_strength"
+                    : "screen.clear_sight.glow_radius", (int) Math.round(settingValue() * (strength ? 100 : 1))));
+        }
+
+        @Override
+        protected void applyValue() {
+            setting.set(settingValue());
+            updateMessage();
         }
     }
 
