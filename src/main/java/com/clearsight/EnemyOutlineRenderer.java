@@ -28,15 +28,27 @@ public final class EnemyOutlineRenderer {
     private long nextTargetCheck;
     private List<LivingEntity> candidates = List.of();
     private ClientLevel lastLevel;
+    private boolean maskReady;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderLevel(RenderLevelStageEvent event) {
+        // Potion particles and the Fabulous transparency pass run after entities.
+        // Add the halo to the finished scene while retaining the pre-particle depth.
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && maskReady) {
+            maskReady = false;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level == lastLevel && minecraft.player != null) {
+                glow.composite(minecraft.getMainRenderTarget(), event.getProjectionMatrix());
+            }
+            return;
+        }
         // Capture at the entity stage, while Forge exposes the same camera pose stack used by
         // vanilla entity rendering. Rendering after the level has finished can inherit a later
         // pass's matrix state and make the screen-space glow drift away from the model.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
+        maskReady = false;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || !GlowPostProcessor.isReady()) {
             return;
@@ -116,14 +128,15 @@ public final class EnemyOutlineRenderer {
                             poses, glow.buffers(), packedLight);
                 }
             }
-            glow.finish(event.getProjectionMatrix());
         } finally {
-            glow.restore();
+            glow.endCapture();
         }
+        maskReady = true;
     }
 
     @SubscribeEvent
     public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        maskReady = false;
         candidates = List.of();
         frameTargets.clear();
         lastLevel = null;

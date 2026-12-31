@@ -37,9 +37,10 @@ final class SilhouetteBuffers implements MultiBufferSource {
                     target.bindWrite(false);
                     RenderSystem.enableDepthTest();
                     RenderSystem.depthFunc(GL11.GL_LEQUAL);
-                    RenderSystem.depthMask(false);
-                    // The scene already contains this model's depth. Bias the mask toward
-                    // the camera so small differences between shader passes cannot erase it.
+                    // Translucent layers may not have written the model's depth yet. Store
+                    // it in the private mask so blur samples never inherit background depth.
+                    RenderSystem.depthMask(true);
+                    // Bias toward the camera for models already in the scene depth.
                     RenderSystem.enablePolygonOffset();
                     RenderSystem.polygonOffset(-1.0F, -1.0F);
                 }, () -> {

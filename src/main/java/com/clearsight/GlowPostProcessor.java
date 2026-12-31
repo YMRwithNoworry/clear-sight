@@ -61,6 +61,15 @@ final class GlowPostProcessor implements AutoCloseable {
     }
 
     void begin(RenderTarget scene) {
+        saveState(scene);
+        ensureTargets();
+        mask.clear(Minecraft.ON_OSX);
+        mask.copyDepthFrom(scene);
+        mask.bindWrite(true);
+        buffers.begin(mask);
+    }
+
+    private void saveState(RenderTarget scene) {
         this.scene = scene;
         previousShader = RenderSystem.getShader();
         depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
@@ -75,23 +84,29 @@ final class GlowPostProcessor implements AutoCloseable {
         destinationRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
         sourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
         destinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
-
-        ensureTargets();
-        mask.clear(Minecraft.ON_OSX);
-        mask.copyDepthFrom(scene);
-        mask.bindWrite(true);
-        buffers.begin(mask);
     }
 
     SilhouetteBuffers buffers() {
         return buffers;
     }
 
-    void finish(Matrix4f projection) {
-        buffers.endBatch();
+    void composite(RenderTarget current, Matrix4f projection) {
+        if (current != scene || mask.width != current.width || mask.height != current.height) {
+            return;
+        }
+        saveState(current);
+        try {
+            drawGlow(projection);
+        } finally {
+            restore();
+        }
+    }
+
+    private void drawGlow(Matrix4f projection) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
+        RenderSystem.disableBlend();
 
         float radius = ClearSightConfig.GLOW_RADIUS.get().floatValue();
         blurShader.safeGetUniform("DepthParams").set(projection.m22(), projection.m32());
@@ -140,21 +155,25 @@ final class GlowPostProcessor implements AutoCloseable {
         BufferUploader.drawWithShader(quad.end());
     }
 
-    void restore() {
+    void endCapture() {
         try {
             buffers.endBatch();
         } finally {
-            scene.bindWrite(true);
-            RenderSystem.depthMask(depthWrite);
-            RenderSystem.depthFunc(depthFunction);
-            if (depthTest) RenderSystem.enableDepthTest(); else RenderSystem.disableDepthTest();
-            if (cull) RenderSystem.enableCull(); else RenderSystem.disableCull();
-            RenderSystem.polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
-            if (polygonOffset) RenderSystem.enablePolygonOffset(); else RenderSystem.disablePolygonOffset();
-            RenderSystem.blendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
-            if (blend) RenderSystem.enableBlend(); else RenderSystem.disableBlend();
-            RenderSystem.setShader(() -> previousShader);
+            restore();
         }
+    }
+
+    private void restore() {
+        scene.bindWrite(true);
+        RenderSystem.depthMask(depthWrite);
+        RenderSystem.depthFunc(depthFunction);
+        if (depthTest) RenderSystem.enableDepthTest(); else RenderSystem.disableDepthTest();
+        if (cull) RenderSystem.enableCull(); else RenderSystem.disableCull();
+        RenderSystem.polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+        if (polygonOffset) RenderSystem.enablePolygonOffset(); else RenderSystem.disablePolygonOffset();
+        RenderSystem.blendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
+        if (blend) RenderSystem.enableBlend(); else RenderSystem.disableBlend();
+        RenderSystem.setShader(() -> previousShader);
     }
 
     private void ensureTargets() {
