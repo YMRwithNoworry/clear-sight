@@ -87,46 +87,19 @@ public final class EnemyOutlineRenderer {
         glow.begin(minecraft.getMainRenderTarget());
         try {
             PoseStack poses = event.getPoseStack();
-            Object kineticRenderer = null;
-            boolean checkedKineticRenderer = false;
             for (LivingEntity enemy : frameTargets) {
-                KineticCompat.PlayerRendererMode kineticMode = enemy instanceof Player player
-                        ? KineticCompat.mode(player) : KineticCompat.PlayerRendererMode.VANILLA;
-                if (kineticMode == KineticCompat.PlayerRendererMode.UNSUPPORTED) {
-                    continue;
-                }
-                if (kineticMode == KineticCompat.PlayerRendererMode.KINETIC) {
-                    if (!checkedKineticRenderer) {
-                        kineticRenderer = KineticCompat.playerRenderer();
-                        checkedKineticRenderer = true;
-                    }
-                    if (kineticRenderer == null) {
-                        continue;
-                    }
-                }
                 double x = Mth.lerp(partialTick, enemy.xOld, enemy.getX()) - camera.x;
                 double y = Mth.lerp(partialTick, enemy.yOld, enemy.getY()) - camera.y;
                 double z = Mth.lerp(partialTick, enemy.zOld, enemy.getZ()) - camera.z;
-                float entityYaw = Mth.rotLerp(partialTick, enemy.yRotO, enemy.getYRot());
                 int packedLight = dispatcher.getPackedLightCoords(enemy, partialTick);
-                if (kineticMode == KineticCompat.PlayerRendererMode.KINETIC) {
-                    // Kinetic replaces the player's renderer through RenderPlayerEvent, so it is
-                    // not available from EntityRenderDispatcher. Keep the same world-space
-                    // contract as dispatcher.render and let the Kinetic renderer handle the model.
-                    poses.pushPose();
-                    try {
-                        poses.translate(x, y, z);
-                        KineticCompat.render(kineticRenderer, (Player) enemy, entityYaw, partialTick,
-                                poses, glow.buffers(), packedLight);
-                    } finally {
-                        poses.popPose();
-                    }
-                } else {
-                    // Use the vanilla entry point so renderer offsets, pose setup and the
-                    // entity's interpolated orientation match the model on the main pass.
-                    dispatcher.render(enemy, x, y, z, entityYaw, partialTick,
+                if (enemy instanceof Player player && KineticCompat.INSTALLED) {
+                    KineticCompat.renderMask(dispatcher, player, x, y, z, partialTick,
                             poses, glow.buffers(), packedLight);
+                    continue;
                 }
+                float entityYaw = Mth.rotLerp(partialTick, enemy.yRotO, enemy.getYRot());
+                dispatcher.render(enemy, x, y, z, entityYaw, partialTick,
+                        poses, glow.buffers(), packedLight);
             }
         } finally {
             glow.endCapture();
