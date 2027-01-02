@@ -20,7 +20,7 @@ public final class ClearSightConfig {
         builder.push("outline");
         SHOW_HOSTILE_MOBS = builder.comment("Outline hostile mobs that are in direct line of sight.")
                 .define("showHostileMobs", true);
-        SHOW_ENEMY_PLAYERS = builder.comment("Outline players that are not on your scoreboard team.")
+        SHOW_ENEMY_PLAYERS = builder.comment("Outline other players. Hide teammates when the scoreboard has multiple teams.")
                 .define("showEnemyPlayers", true);
         RED = builder.comment("Outline red component, from 0 to 255.")
                 .defineInRange("red", 255, 0, 255);

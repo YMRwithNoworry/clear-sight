@@ -1,7 +1,7 @@
 {
   "screen.clear_sight.title": "敌方轮廓设置",
   "screen.clear_sight.hostile_mobs": "敌对生物：%s",
-  "screen.clear_sight.enemy_players": "敌方玩家：%s",
+  "screen.clear_sight.enemy_players": "玩家轮廓：%s",
   "screen.clear_sight.enabled": "开启",
   "screen.clear_sight.disabled": "关闭",
   "screen.clear_sight.red": "红色：%s",

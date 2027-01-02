@@ -125,7 +125,9 @@ public final class EnemyOutlineRenderer {
             return false;
         }
         if (entity instanceof Player) {
-            return ClearSightConfig.SHOW_ENEMY_PLAYERS.get() && !minecraft.player.isAlliedTo(entity);
+            return ClearSightConfig.SHOW_ENEMY_PLAYERS.get()
+                    && (minecraft.level.getScoreboard().getPlayerTeams().size() == 1
+                    || !minecraft.player.isAlliedTo(entity));
         }
         return ClearSightConfig.SHOW_HOSTILE_MOBS.get() && entity instanceof Mob
                 && !entity.getType().getCategory().isFriendly();

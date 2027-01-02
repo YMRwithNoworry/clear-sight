@@ -1,7 +1,7 @@
 {
   "screen.clear_sight.title": "Clear Sight Settings",
   "screen.clear_sight.hostile_mobs": "Hostile mobs: %s",
-  "screen.clear_sight.enemy_players": "Enemy players: %s",
+  "screen.clear_sight.enemy_players": "Player outlines: %s",
   "screen.clear_sight.enabled": "ON",
   "screen.clear_sight.disabled": "OFF",
   "screen.clear_sight.red": "Red: %s",
